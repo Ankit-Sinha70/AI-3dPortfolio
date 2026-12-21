@@ -34,9 +34,9 @@ const knowledge = JSON.stringify(assistantKnowledge).replace(/</g, '\\u003c');
 
     <div class="suggestions" data-suggestions>
       <button type="button" data-prompt="What are Ankit's strongest skills?">Strongest skills</button>
-      <button type="button" data-prompt="Tell me about QISquare">Explain QISquare</button>
+      <button type="button" data-prompt="How was QISquare built?">QISquare case study</button>
+      <button type="button" data-prompt="Tell me about Ankit's AI projects">AI projects</button>
       <button type="button" data-prompt="What makes Ankit different?">What makes him different?</button>
-      <button type="button" data-prompt="Which projects has Ankit built?">Show projects</button>
     </div>
 
     <form class="assistant-form" data-form>
@@ -94,14 +94,19 @@ const knowledge = JSON.stringify(assistantKnowledge).replace(/</g, '\\u003c');
       });
     };
 
-    const projectAnswer = (project) => {
-      const when = project.period ? ` (${project.period})` : '';
-      return `${project.title}: ${project.description} ${project.role.replace(/\.$/, '')}${when}. Stack: ${(project.stack || project.tags).join(', ')}.`;
+    const projectAnswer = (project, detailed = false) => {
+      const when = project.period ? \` (\${project.period})\` : '';
+      const overview = \`\${project.title}: \${project.description} \${project.role.replace(/\.$/, '')}\${when}. Stack: \${(project.stack || project.tags).join(', ')}.\`;
+      if (!detailed) return overview;
+
+      const approach = (project.approach || []).map((item) => \`• \${item}\`).join('\n');
+      return \`\${overview}\n\nWhat was built:\n\${approach || 'The portfolio does not include further implementation details for this project.'}\`;
     };
 
     const capabilityAnswer = (id) => {
       const item = data.capabilities.find((capability) => capability.id === id);
-      return `${item.summary} Stack: ${item.stack.join(', ')}.`;
+      if (!item) return 'I can explain Ankit’s full-stack work, AI integrations, UI systems, or performance and 3D work.';
+      return \`\${item.summary} Stack: \${item.stack.join(', ')}.\`;
     };
 
     const answer = (question) => {
@@ -112,33 +117,41 @@ const knowledge = JSON.stringify(assistantKnowledge).replace(/</g, '\\u003c');
         return q.includes(item.slug) || q.includes(short) || (item.aliases || []).some((alias) => q.includes(alias));
       });
 
-      if (project) return projectAnswer(project);
-
-      if (/\b(skill|skills|stack|technology|technologies|tech|tools)\b/.test(q)) {
-        return `The core stack is ${data.stack.join(', ')}. The strongest themes are full-stack web applications in React, Next.js and Angular, accessible UI systems and data visualization, and LLM integrations across Anthropic Claude, OpenAI and Gemini.`;
+      if (project) {
+        const wantsDetail = /\b(how|built|build|approach|architecture|feature|features|responsibilit|implementation|work|contribute|contribution|challenge|detail|case study)\b/.test(q);
+        return projectAnswer(project, wantsDetail);
       }
 
-      if (/\b(ai|llm|llms|claude|openai|gemini|groq)\b/.test(q)) return capabilityAnswer('ai');
+      if (/\b(skill|skills|stack|technology|technologies|tech|tools)\b/.test(q)) {
+        return \`Ankit’s core stack includes \${data.stack.join(', ')}. His strongest areas are full-stack application development, accessible UI systems and data visualization, AI/LLM integrations, and performance-focused 3D experiences. Ask about any area for more detail.\`;
+      }
+
+      if (/\b(ai|llm|llms|claude|openai|gemini|groq|artificial intelligence)\b/.test(q)) return capabilityAnswer('ai');
       if (/\b(ui|component|components|design system|chart|charts|visuali[sz]ation|dashboard|tailwind)\b/.test(q)) return capabilityAnswer('ui');
       if (/\b(performance|lighthouse|webgl|three|three\.js|3d|shader)\b/.test(q)) return capabilityAnswer('performance');
       if (/\b(full[- ]?stack|react|next|nextjs|angular|node|backend|frontend|front end|api|apis|typescript)\b/.test(q)) return capabilityAnswer('fullstack');
 
       if (/\b(project|projects|work|built|build|portfolio)\b/.test(q)) {
-        return `There are ${projects.length} featured projects: ${projects.map((item) => item.title.split(' — ')[0]).join(', ')}. Ask me about any of them and I can describe what was built and the stack behind it.`;
+        return \`The portfolio features \${projects.length} projects: \${projects.map((item) => item.title.split(' — ')[0]).join(', ')}. Ask about a project by name for its overview, or ask how it was built for the implementation details listed in the portfolio.\`;
       }
 
-      if (/\b(experience|career|journey|background|worked|education|studied)\b/.test(q)) {
-        return `${data.identity.name} is a ${data.identity.title}. ${data.experience.map((item) => `${item.period}: ${item.summary}`).join(' ')}`;
+      if (/\b(education|degree|college|studied|study)\b/.test(q)) {
+        const education = data.experience.find((item) => /education|honours|college|university/i.test(item.title));
+        return education ? \`\${education.title}. \${education.summary}\` : 'Education details are not currently included in this portfolio.';
+      }
+
+      if (/\b(experience|career|journey|background|worked|employment)\b/.test(q)) {
+        const roles = data.experience.filter((item) => !/education|honours|college|university/i.test(item.title));
+        return \`\${data.identity.name} is a \${data.identity.title}. \${roles.map((item) => \`\${item.period}: \${item.summary}\`).join(' ')}\`;
       }
 
       if (/\b(different|unique|why ankit|why him|strength|approach)\b/.test(q)) return data.faq.differentiator;
-      if (/\b(contact|hire|collaborat|reach|email)\b/.test(q)) return data.faq.contact;
-      if (/\b(about|who is|who's)\b/.test(q)) return `${data.identity.name} — ${data.identity.title}. ${data.identity.positioning}`;
+      if (/\b(contact|hire|collaborat|reach|email|resume)\b/.test(q)) return data.faq.contact;
+      if (/\b(about|who is|who's)\b/.test(q)) return \`\${data.identity.name} — \${data.identity.title}. \${data.identity.positioning}\`;
       if (/\b(how|engineering)\b/.test(q)) return data.faq.approach;
 
-      return `I can help with Ankit's projects, skills, full-stack and AI work, UI and performance, experience, or how he works. Try “Tell me about QISquare” or “What are his strongest skills?”`;
+      return 'I can help with Ankit’s projects, skills, full-stack and AI work, UI and performance, experience, education, or engineering approach. Try “How was QISquare built?” or “Tell me about Ankit’s AI projects.”';
     };
-
     const setOpen = (open) => {
       panel.hidden = !open;
       trigger.setAttribute('aria-expanded', String(open));
