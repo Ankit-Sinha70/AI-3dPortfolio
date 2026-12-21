@@ -35,8 +35,9 @@ const description = project.summary;
       <section class="block reveal"><span class="block-index">03</span><div><h2>Stack</h2><ul class="tags">{project.stack.map((item) => <li>{item}</li>)}</ul></div></section>
 
       <nav class="case-nav" aria-label="Case study navigation">
-        <a href="/#work">← All work</a>
-        <a href="/#work">Return to project scene →</a>
+        <a href="/#work">← All projects</a>
+        {previousProject && <a href={"/work/" + previousProject.slug + "/"}>← Previous: {previousProject.title.split(" — ")[0]}</a>}
+        {nextProject && <a href={"/work/" + nextProject.slug + "/"}>Next: {nextProject.title.split(" — ")[0]} →</a>
       </nav>
     </article>
   </main>
