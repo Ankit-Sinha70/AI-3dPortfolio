@@ -357,10 +357,10 @@ function Planet({ data, motion, index }: { data: typeof PLANETS[number]; motion:
       data.name === 'Earth'
         ? 4.05
         : data.name === 'Jupiter'
-          ? 3.5
+          ? 3.0
           : data.name === 'Saturn'
-            ? 2.75
-            : 4.45;
+            ? 2.2
+            : 4.0;
     // Mobile viewports have less horizontal room, especially for Saturn's rings.
     const focusScale = planetFocusScale * (isMobile ? 0.72 : 1);
     const galaxyScale = THREE.MathUtils.lerp(0.96, 1.18, galaxyReveal);
@@ -419,17 +419,17 @@ function Planet({ data, motion, index }: { data: typeof PLANETS[number]; motion:
       {data.ring && (
         <group rotation={[Math.PI / 2.45, 0.16, 0.08]}>
           <mesh>
-            <ringGeometry args={[data.size * 1.35, data.size * 2.3, 128]} />
+            <ringGeometry args={[data.size * 1.35, data.size * 1.95, 128]} />
             <meshStandardMaterial
               color="#c5b58c"
               roughness={0.94}
               transparent
-              opacity={0.72}
+              opacity={0.62}
               side={THREE.DoubleSide}
             />
           </mesh>
           <mesh scale={0.72}>
-            <ringGeometry args={[data.size * 1.38, data.size * 1.65, 96]} />
+            <ringGeometry args={[data.size * 1.38, data.size * 1.55, 96]} />
             <meshBasicMaterial color="#f1dfb3" transparent opacity={0.32} side={THREE.DoubleSide} />
           </mesh>
         </group>
@@ -522,11 +522,11 @@ function OrbitGuides({ motion }: { motion: MotionRef }) {
     <group ref={group} position={[0.12, 0, -0.9]} rotation={[Math.PI / 2, 0, 0]}>
       {PLANETS.map((planet) => (
         <mesh key={planet.name} rotation={[0, 0, planet.phase * 0.18]}>
-          <torusGeometry args={[planet.distance, 0.0045, 8, 160]} />
+          <torusGeometry args={[planet.distance, 0.0035, 8, 160]} />
           <meshBasicMaterial
             color="#8edcff"
             transparent
-            opacity={0.055}
+            opacity={0.028}
             depthWrite={false}
             blending={THREE.AdditiveBlending}
           />
