@@ -4,8 +4,13 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import { projects } from '../../data/projects.js';
 
-export function getStaticPaths() { return projects.map((project) => ({ params: { slug: project.slug }, props: { project } })); }
-const { project } = Astro.props;
+export function getStaticPaths() {
+  return projects.map((project, index) => ({
+    params: { slug: project.slug },
+    props: { project, previousProject: projects[index - 1] ?? null, nextProject: projects[index + 1] ?? null },
+  }));
+}
+const { project, previousProject, nextProject } = Astro.props;
 const title = `${project.title} — Case Study — Ankit`;
 const description = project.summary;
 ---
