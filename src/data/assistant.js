@@ -8,7 +8,7 @@ const projectAliases = {
   'crown-restaurant': ['crown', 'restaurant'],
   'ai-interview-simulator': ['interview'],
   'portfolio-3d': ['3d portfolio', 'portfolio website'],
-  'ai-resume-analyzer': ['resume analyzer', 'resume'],
+  'ai-resume-analyzer': ['resume analyzer'],
 };
 
 export const assistantKnowledge = {
