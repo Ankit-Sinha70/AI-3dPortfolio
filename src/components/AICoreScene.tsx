@@ -353,7 +353,7 @@ function Planet({ data, motion, index }: { data: typeof PLANETS[number]; motion:
     const z = THREE.MathUtils.lerp(orbitZ, focusZ, focus);
 
     const baseScale = data.name === 'Earth' ? 1.25 : 1.1;
-    const focusScale = data.name === 'Earth' ? 4.05 : 4.45;
+    const focusScale = data.name === 'Earth' ? 4.05 : data.name === 'Jupiter' ? 3.5 : 4.45;
     const galaxyScale = THREE.MathUtils.lerp(0.96, 1.18, galaxyReveal);
     const targetScale = data.focus
       ? baseScale * galaxyScale * THREE.MathUtils.lerp(1, focusScale, focus)
