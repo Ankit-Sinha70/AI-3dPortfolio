@@ -274,8 +274,32 @@ const PLANETS = [
 const FOCUS_STOPS = [0.055, 0.19, 0.325, 0.46, 0.595, 0.73];
 
 function focusAmount(progress: number, index: number) {
+  // Keep the opening Earth focus separate from Mars so both planets do not
+  // converge on the same focus position at the same time.
   if (index === 2) {
-    return THREE.MathUtils.smoothstep(THREE.MathUtils.clamp((0.19 - progress) / 0.16, 0, 1), 0, 1);
+    return 1 - THREE.MathUtils.smoothstep(
+      THREE.MathUtils.clamp(progress / 0.095, 0, 1),
+      0,
+      1,
+    );
+  }
+
+  if (index === 3) {
+    const start = 0.095;
+    const center = 0.19;
+    const end = 0.2575;
+    if (progress <= center) {
+      return THREE.MathUtils.smoothstep(
+        THREE.MathUtils.clamp((progress - start) / (center - start), 0, 1),
+        0,
+        1,
+      );
+    }
+    return 1 - THREE.MathUtils.smoothstep(
+      THREE.MathUtils.clamp((progress - center) / (end - center), 0, 1),
+      0,
+      1,
+    );
   }
 
   const center = FOCUS_STOPS[index - 2] ?? 0;
