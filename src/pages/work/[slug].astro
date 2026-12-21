@@ -15,7 +15,7 @@ const description = project.summary;
     <article class="case-study" data-case-study={project.slug}>
       <a class="back-link" href="/#work">&larr; Back to Work</a>
       <header class="case-header">
-        <span class="section-counter">Case Study / {project.slug}</span>
+        <span class="section-counter">Selected Work / {project.slug}</span>
         <h1>{project.title}</h1>
         <p class="role">{project.role}{project.period ? ` · ${project.period}` : ''}</p>
         <ul class="tags">{project.tags.map((tag) => <li>{tag}</li>)}</ul>
