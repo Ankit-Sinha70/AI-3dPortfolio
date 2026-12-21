@@ -126,6 +126,11 @@ const knowledge = JSON.stringify(assistantKnowledge).replace(/</g, '\\u003c');
         return `Ankit’s core stack includes ${data.stack.join(', ')}. His strongest areas are full-stack application development, accessible UI systems and data visualization, AI/LLM integrations, and performance-focused 3D experiences. Ask about any area for more detail.`;
       }
 
+      if (/\b(ai projects|projects.*ai|ai.*projects)\b/.test(q)) {
+        const aiProjects = projects.filter((item) => /\bai\b|interview|resume analyzer/i.test(item.title));
+        return `AI-related projects include: ${aiProjects.map((item) => item.title.split(' — ')[0]).join(', ')}. Ask about one by name for its implementation details.`;
+      }
+
       if (/\b(ai|llm|llms|claude|openai|gemini|groq|artificial intelligence)\b/.test(q)) return capabilityAnswer('ai');
       if (/\b(ui|component|components|design system|chart|charts|visuali[sz]ation|dashboard|tailwind)\b/.test(q)) return capabilityAnswer('ui');
       if (/\b(performance|lighthouse|webgl|three|three\.js|3d|shader)\b/.test(q)) return capabilityAnswer('performance');
