@@ -13,7 +13,7 @@ const links = [
   <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false">
     <span></span><span></span>
   </button>
-  <div class="nav-drawer" id="site-navigation">
+  <div class="nav-drawer" id="site-navigation" inert aria-hidden="true">
     <ul class="links">
       {links.map((link) => (
         <li>
@@ -33,6 +33,8 @@ const links = [
   const closeMenu = () => {
     if (!drawer || !menuToggle) return;
     drawer.classList.remove('is-open');
+    drawer.setAttribute('inert', '');
+    drawer.setAttribute('aria-hidden', 'true');
     menuToggle.setAttribute('aria-expanded', 'false');
     menuToggle.setAttribute('aria-label', 'Open navigation');
   };
@@ -40,14 +42,29 @@ const links = [
   if (menuToggle && drawer) {
     menuToggle.addEventListener('click', () => {
       const open = drawer.classList.toggle('is-open');
+      if (open) {
+        drawer.removeAttribute('inert');
+        drawer.setAttribute('aria-hidden', 'false');
+      } else {
+        drawer.setAttribute('inert', '');
+        drawer.setAttribute('aria-hidden', 'true');
+      }
       menuToggle.setAttribute('aria-expanded', String(open));
       menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
     });
     drawer.addEventListener('click', (event) => {
-      if (event.target.closest('a')) closeMenu();
+      if (event.target instanceof Element && event.target.closest('a')) closeMenu();
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') closeMenu();
+      if (event.key === 'Escape' && drawer.classList.contains('is-open')) {
+        closeMenu();
+        menuToggle.focus();
+      }
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (drawer.classList.contains('is-open') && event.target instanceof Node && !nav?.contains(event.target)) {
+        closeMenu();
+      }
     });
   }
 
