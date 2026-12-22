@@ -505,6 +505,7 @@ function Sun({ motion }: { motion: MotionRef }) {
 
 function OrbitGuides({ motion }: { motion: MotionRef }) {
   const group = useRef<THREE.Group>(null);
+  const materials = useRef<THREE.MeshBasicMaterial[]>([]);
 
   useFrame(() => {
     if (!group.current) return;
@@ -514,6 +515,15 @@ function OrbitGuides({ motion }: { motion: MotionRef }) {
       0,
       1,
     );
+    // The orbit rings can project as a bright horizontal line across text.
+    // Fade them while the content-led chapters are in view, then restore them
+    // smoothly for the surrounding 3D transitions.
+    const section = document.documentElement.dataset.sceneSection;
+    const contentChapter = section === 'capabilities' || section === 'demos' || section === 'about';
+    const targetOpacity = contentChapter ? 0.004 : 0.028;
+    materials.current.forEach((material) => {
+      material.opacity = THREE.MathUtils.lerp(material.opacity, targetOpacity, 0.08);
+    });
     group.current.scale.setScalar(THREE.MathUtils.lerp(0.72, 1.08, reveal));
     group.current.rotation.z = progress * 0.035;
   });
@@ -524,6 +534,9 @@ function OrbitGuides({ motion }: { motion: MotionRef }) {
         <mesh key={planet.name} rotation={[0, 0, planet.phase * 0.18]}>
           <torusGeometry args={[planet.distance, 0.0035, 8, 160]} />
           <meshBasicMaterial
+            ref={(material) => {
+              if (material && !materials.current.includes(material)) materials.current.push(material);
+            }}
             color="#8edcff"
             transparent
             opacity={0.028}
