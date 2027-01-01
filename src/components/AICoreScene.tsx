@@ -308,22 +308,9 @@ function focusAmount(progress: number, index: number) {
   return THREE.MathUtils.clamp(1 - distance / width, 0, 1);
 }
 
-function Planet({ data, motion, index }: { data: typeof PLANETS[number]; motion: MotionRef; index: number }) {
+function Planet({ data, motion, index, pointer }: { data: typeof PLANETS[number]; motion: MotionRef; index: number; pointer: React.MutableRefObject<THREE.Vector2> }) {
   const group = useRef<THREE.Group>(null);
   const material = useRef<THREE.ShaderMaterial>(null);
-  const pointer = useRef(new THREE.Vector2());
-  const target = useRef(new THREE.Vector2());
-
-  useEffect(() => {
-    const move = (event: PointerEvent) => {
-      target.current.set(
-        (event.clientX / window.innerWidth) * 2 - 1,
-        -(event.clientY / window.innerHeight) * 2 + 1,
-      );
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => window.removeEventListener('pointermove', move);
-  }, []);
 
   useFrame(({ clock }) => {
     if (!group.current) return;
@@ -331,7 +318,6 @@ function Planet({ data, motion, index }: { data: typeof PLANETS[number]; motion:
     const time = clock.getElapsedTime();
     const progress = motion.current.progress;
     const isMobile = window.innerWidth < 800;
-    pointer.current.lerp(target.current, 0.045);
 
     const galaxyReveal = THREE.MathUtils.smoothstep(
       THREE.MathUtils.clamp((progress - 0.79) / 0.17, 0, 1),
@@ -598,7 +584,7 @@ function SolarSystem({ motion }: { motion: MotionRef }) {
     <group ref={system}>
       <Sun motion={motion} />
       {PLANETS.map((planet, index) => (
-        <Planet key={planet.name} data={planet} motion={motion} index={index} />
+        <Planet key={planet.name} data={planet} motion={motion} index={index} pointer={pointer} />
       ))}
       <OrbitGuides motion={motion} />
     </group>
