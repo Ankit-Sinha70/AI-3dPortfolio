@@ -57,40 +57,87 @@ function tick(now) {
 function initCustomCursor() {
   if (reduced || !finePointer) return;
 
-const dot = document.createElement('div');
+  const dot = document.createElement('div');
   dot.className = 'cursor-dot';
   const ring = document.createElement('div');
-    ring.className = 'cursor-ring';
+  ring.className = 'cursor-ring';
   document.body.appendChild(dot);
   document.body.appendChild(ring);
   document.body.classList.add('cursor-active');
 
-let mouseX = window.innerWidth / 2;
+  let mouseX = window.innerWidth / 2;
   let mouseY = window.innerHeight / 2;
   let ringX = mouseX;
   let ringY = mouseY;
+  let frame = 0;
+  let disposed = false;
 
-window.addEventListener('mousemove', function (e) {
-  mouseX = e.clientX;
-  mouseY = e.clientY;
-  dot.style.left = mouseX + 'px';
-  dot.style.top = mouseY + 'px';
-});
+  const handleMove = function (e) {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    dot.style.left = mouseX + 'px';
+    dot.style.top = mouseY + 'px';
+  };
 
-function follow() {
-  ringX += (mouseX - ringX) * 0.18;
-  ringY += (mouseY - ringY) * 0.18;
-  ring.style.left = ringX + 'px';
-  ring.style.top = ringY + 'px';
-  requestAnimationFrame(follow);
-}
-  requestAnimationFrame(follow);
+  const handleEnter = function () { ring.classList.add('is-hover'); };
+  const handleLeave = function () { ring.classList.remove('is-hover'); };
+  const hoverTargets = document.querySelectorAll('a, button, .card, .cta');
 
-const hoverTargets = document.querySelectorAll('a, button, .card, .cta');
+  function stop() {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  }
+
+  function follow() {
+    frame = 0;
+    if (disposed || document.hidden) return;
+    ringX += (mouseX - ringX) * 0.18;
+    ringY += (mouseY - ringY) * 0.18;
+    ring.style.left = ringX + 'px';
+    ring.style.top = ringY + 'px';
+    frame = requestAnimationFrame(follow);
+  }
+
+  function start() {
+    if (!disposed && !document.hidden && !frame) {
+      frame = requestAnimationFrame(follow);
+    }
+  }
+
+  function cleanup() {
+    if (disposed) return;
+    disposed = true;
+    stop();
+    window.removeEventListener('mousemove', handleMove);
+    document.removeEventListener('visibilitychange', handleVisibility);
+    window.removeEventListener('pagehide', handlePageHide);
+    hoverTargets.forEach(function (el) {
+      el.removeEventListener('mouseenter', handleEnter);
+      el.removeEventListener('mouseleave', handleLeave);
+    });
+    dot.remove();
+    ring.remove();
+    document.body.classList.remove('cursor-active');
+  }
+
+  function handleVisibility() {
+    if (document.hidden) stop();
+    else start();
+  }
+
+  function handlePageHide(event) {
+    // Preserve the cursor when the page enters the back-forward cache.
+    if (!event.persisted) cleanup();
+  }
+
+  window.addEventListener('mousemove', handleMove, { passive: true });
+  document.addEventListener('visibilitychange', handleVisibility);
+  window.addEventListener('pagehide', handlePageHide);
   hoverTargets.forEach(function (el) {
-    el.addEventListener('mouseenter', function () { ring.classList.add('is-hover'); });
-    el.addEventListener('mouseleave', function () { ring.classList.remove('is-hover'); });
+    el.addEventListener('mouseenter', handleEnter);
+    el.addEventListener('mouseleave', handleLeave);
   });
+  start();
 }
 
 injectStyles();
